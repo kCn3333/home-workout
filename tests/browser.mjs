@@ -17,6 +17,13 @@ try{
   };
   await page.goto('http://127.0.0.1:8085');
   await get('editor').waitFor();
+  const footer = page.getByRole('contentinfo');
+  assert.equal(await footer.innerText(), 'kCn & Codex');
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+  assert.equal(icon, '/favicon.svg');
+  const favicon = await page.request.get(new URL(icon, page.url()).href);
+  assert.equal(favicon.status(), 200);
+  assert.match(favicon.headers()['content-type'], /image\/svg\+xml/);
   assert.ok(await get('error').isHidden(), 'Empty alert must be hidden on first load');
   assert.equal(await page.locator('#library button').count(),30);
   await write(()=>page.locator('#editor button[type=submit]').click());
@@ -44,6 +51,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   for(const tab of ['dash','plansTab','statsTab']){
     await click(tab);
+    assert.ok(await footer.isVisible());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab);
   }
   await click('dash');
