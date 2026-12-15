@@ -50,3 +50,11 @@ test('calories require body mass',()=>{
   assert.equal(t.energy(2700000,80),210);
   assert.equal(t.energy(2700000,null),null);
 });
+
+import {illustration} from '../src/main/resources/static/figure.js';
+test('each movement has a static pose and finite animation coordinates',()=>{
+  for(const item of catalog) {
+    for(const p of [0,.5,1]) assert.doesNotMatch(illustration(item,p),/NaN|undefined/);
+    if(!item.timed) assert.notEqual(illustration(item,0),illustration(item,1),item.id);
+  }
+});
