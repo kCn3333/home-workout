@@ -17,6 +17,13 @@ try{
   };
   await page.goto('http://127.0.0.1:8085');
   await get('editor').waitFor();
+  const menu = page.getByRole('navigation');
+  await page.waitForFunction(() => {
+    const icons = document.querySelectorAll('nav svg.icon');
+    return icons.length === 4 && [...icons].every(icon => icon.getBBox().width > 0);
+  });
+  assert.ok(await menu.evaluate(nav =>
+    Math.abs(nav.getBoundingClientRect().right - nav.parentElement.getBoundingClientRect().right) < 1));
   const footer = page.getByRole('contentinfo');
   assert.equal(await footer.innerText(), 'kCn & Codex');
   const icon = await page.locator('link[rel="icon"]').getAttribute('href');

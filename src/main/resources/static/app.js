@@ -1,3 +1,4 @@
+import {label,setupIcons} from './icons.js';
 import {el,load,save,state,busy,archive,measurements,message,button} from './store.js';
 import {active,edit,calendar,setupPlans} from './plans.js';
 import {illustration} from './figure.js';
@@ -38,7 +39,9 @@ function animate(){
   const locked=s.pausedAt||x.timed||training.complete(x)||s.phase==='result'||
     (s.phase==='ready'&&s.last===s.index);
   el('play').disabled=!!locked;
-  el('play').textContent=locked?'Pozycja':stopped?'▶ Odtwórz':'Ⅱ Zatrzymaj';
+  if (locked) el('play').textContent = 'Pozycja';
+  else if (stopped) label(el('play'), 'play', 'Odtwórz');
+  else label(el('play'), 'pause', 'Zatrzymaj');
   if(locked||stopped){
     el('figure').innerHTML=illustration(x);
     return;
@@ -60,7 +63,7 @@ function render(){
   el('muscle').textContent=x.muscle;
   el('tip').textContent=x.tip;
   el('pause').disabled=!ready;
-  el('pause').textContent=s.pausedAt?'Wznów':'Pauza';
+  label(el('pause'), s.pausedAt ? 'play' : 'pause', s.pausedAt ? 'Wznów' : 'Pauza');
   el('skip').disabled=locked||done;
   el('finish').disabled=locked;
   el('clock').hidden=done;
@@ -80,8 +83,12 @@ function render(){
   input.oninput();
   el('action').disabled=!!s.pausedAt;
   el('action').classList.toggle('stop',s.phase==='running');
-  el('action').textContent=done?(s.items.every(training.complete)?'Zakończ trening':'Następne ćwiczenie'):
-    ready?'▶  Rozpocznij serię':result?'Zapisz wynik':'■  Zakończ serię';
+  const primary = el('action');
+  if (done && s.items.every(training.complete)) label(primary, 'flag', 'Zakończ trening');
+  else if (done) label(primary, 'chevrons-right', 'Następne ćwiczenie');
+  else if (ready) label(primary, 'play', 'Rozpocznij serię');
+  else if (result) label(primary, 'check', 'Zapisz wynik');
+  else label(primary, 'square', 'Zakończ serię');
   el('clock').classList.toggle('active',s.phase==='running');
   el('recap').hidden=!done;
   if(done){
@@ -171,7 +178,10 @@ function setupWorkout(){
   el('action').onclick=action;
   el('play').onclick=()=>{stopped=!stopped;animate()};
   el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-  document.onfullscreenchange=()=>el('full').textContent=document.fullscreenElement?'Wyjdź z pełnego ekranu':'⛶ Pełny ekran';
+  document.onfullscreenchange = () => {
+    if (document.fullscreenElement) label(el('full'), 'minimize', 'Wyjdź z pełnego ekranu');
+    else label(el('full'), 'maximize', 'Pełny ekran');
+  };
   el('pause').onclick=async()=>{training.pause(state.session,Date.now());await save();render()};
   el('finish').onclick=finish;
   el('skip').onclick=async()=>{selected().skipped=true;await save();render()};
@@ -191,6 +201,7 @@ function setupWorkout(){
 }
 
 try{
+  setupIcons();
   await load();
   setupPlans(show);setupStats();setupWorkout();
   for(const [section,tab] of Object.entries(screens))el(tab).onclick=()=>{if(!busy)show(section)};

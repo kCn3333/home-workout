@@ -1,3 +1,4 @@
+import {label} from './icons.js';
 import {el,state,archive,save,option,button,uid} from './store.js';
 import {catalog} from './catalog.js';
 import {dateKey,plusDays,scheduled,nextDate,move} from './schedule.js';
@@ -138,10 +139,10 @@ export function calendar(){
     }
   };
   el('variant').onchange();
-  el('go').textContent=state.session?'Wznów trening':'Rozpocznij dzisiaj';
+  label(el('go'), 'play', state.session ? 'Wznów trening' : 'Rozpocznij dzisiaj');
   el('go').hidden=!state.session&&selected!==dateKey();
   el('move').hidden=!!state.session||selected<dateKey()||scheduled(plan,selected)||!next;
-  el('move').textContent='Przenieś tutaj trening z '+next;
+  label(el('move'), 'calendar-clock', 'Przenieś tutaj trening z ' + next);
   el('move').onclick=async()=>{move(plan,next,selected);await save();calendar()};
   el('omit').hidden=!!state.session||done.has(selected)||!scheduled(plan,selected);
   el('omit').onclick=async()=>{

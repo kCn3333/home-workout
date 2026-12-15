@@ -12,14 +12,14 @@
 <svg viewBox="0 0 40 36" stroke="currentColor" stroke-width="4" stroke-linecap="round">
 <path d="M3 18h34M5 13v10M11 8v20M29 8v20M35 13v10"/>
 </svg>Home Workout</strong>
-<nav>
-<button id="dash">Pulpit</button>
-<button id="plansTab">Plany</button>
-<button id="train" class="on">Trening</button>
-<button id="statsTab">Statystyki</button>
+<span class="muted" id="sync" role="status"></span>
+<nav aria-label="Menu główne">
+<button id="dash" data-icon="layout-dashboard">Pulpit</button>
+<button id="plansTab" data-icon="calendar-days">Plany</button>
+<button id="train" data-icon="dumbbell" class="on">Trening</button>
+<button id="statsTab" data-icon="chart-no-axes-combined">Statystyki</button>
 </nav>
-<span class="muted" id="sync">
-</span>
+
 </header>
 <main hidden>
 <section id="work">
@@ -34,13 +34,13 @@
 </h1>
 </div>
 <button id="pause">Pauza</button>
-<button id="full">⛶ &nbsp; Pełny ekran</button>
+<button id="full" data-icon="maximize">Pełny ekran</button>
 </div>
 <div class="grid">
 <article class="visual">
 <div class="row">
 <small>Podgląd ruchu</small>
-<button id="play">Ⅱ &nbsp; Zatrzymaj</button>
+<button id="play">Zatrzymaj</button>
 </div>
 <div class="figure" id="figure">
 </div>
@@ -80,8 +80,8 @@
 </article>
 </div>
 <div class="row options">
-<button id="skip">Pomiń ćwiczenie</button>
-<button id="finish">Zakończ trening</button>
+<button id="skip" data-icon="skip-forward">Pomiń ćwiczenie</button>
+<button id="finish" data-icon="flag">Zakończ trening</button>
 </div>
 <article id="queue">
 <div class="row">
@@ -103,10 +103,10 @@
 <div class="grid">
 <article>
 <div class="row">
-<button id="prev">‹</button>
+<button id="prev" data-icon="chevron-left" aria-label="Poprzedni miesiąc"></button>
 <h2 id="month">
 </h2>
-<button id="next">›</button>
+<button id="next" data-icon="chevron-right" aria-label="Następny miesiąc"></button>
 </div>
 <div id="week">
 </div>
@@ -175,7 +175,7 @@
 <form id="form">
 <div id="inputs">
 </div>
-<button class="primary" type="submit">Zapisz pomiar</button>
+<button class="primary" type="submit" data-icon="save">Zapisz pomiar</button>
 <p class="muted" id="saved" role="status">
 </p>
 </form>
@@ -195,7 +195,7 @@
 <section id="plans" hidden>
 <div class="intro row">
 <h1>Plany treningowe</h1>
-<button id="create">+ Nowy plan</button>
+<button id="create" data-icon="plus">Nowy plan</button>
 </div>
 <div class="grid report">
 <article>
@@ -203,7 +203,7 @@
 <div class="row">
 <select id="planPick" aria-label="Plan">
 </select>
-<button type="button" id="duplicate">Duplikuj</button>
+<button type="button" id="duplicate" data-icon="copy">Duplikuj</button>
 </div>
 <div class="inputs">
 <label>Nazwa<input id="name" required maxlength="45">
@@ -228,12 +228,12 @@
 <div class="row">
 <select id="variants" aria-label="Edytuj zestaw">
 </select>
-<button type="button" id="addVariant">+ Zestaw</button>
-<button type="button" id="deleteVariant">Usuń zestaw</button>
+<button type="button" id="addVariant" data-icon="plus">Zestaw</button>
+<button type="button" id="deleteVariant" data-icon="trash">Usuń zestaw</button>
 </div>
 <div id="routine">
 </div>
-<button class="primary" type="submit">Zapisz i aktywuj plan</button>
+<button class="primary" type="submit" data-icon="save">Zapisz i aktywuj plan</button>
 </form>
 </article>
 <article>
