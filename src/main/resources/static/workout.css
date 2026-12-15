@@ -188,3 +188,11 @@ main{padding-bottom:32px}
 #archive summary{color:#fff}
 @media(max-width:850px){#sync{display:none}.inputs{grid-template-columns:1fr}#library{max-height:50vh}}
 @media(max-width:620px){header{flex-wrap:wrap;height:auto;justify-content:center;padding:10px 0}nav{width:100%;gap:0}nav button{padding:9px}.row{flex-wrap:wrap}}
+#list .exercise svg,#library svg{flex-shrink:0}
+#queue .thumb{width:clamp(72px,7vw,112px)}
+#queue button,#library button{overflow-wrap:anywhere}
+#week{gap:3px}
+#week button{min-width:0}
+#figure{overflow:hidden}
+#figure svg{display:block}
+#planTitle,#title,.line{overflow-wrap:anywhere}
