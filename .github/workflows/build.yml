@@ -14,3 +14,44 @@ jobs:
           cache: maven
       - run: node --test tests/*.test.mjs
       - run: mvn -B verify
+      - run: docker build -t home-workout .
+      - name: Check startup and run browser tests
+        run: |
+          docker run -d --name workout -p 127.0.0.1:8085:8080 home-workout
+          curl --retry 20 --retry-delay 2 --retry-connrefused -fsS http://127.0.0.1:8085/api/v1/journal
+          npm install --ignore-scripts --no-save playwright-core@1.55.1
+          node tests/browser.mjs
+      - if: failure()
+        run: docker logs workout || true
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker save home-workout | gzip > /tmp/image.tar.gz
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: container
+          path: /tmp/image.tar.gz
+          retention-days: 1
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: container
+      - name: Publish tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docker load -i image.tar.gz
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image=ghcr.io/kcn3333/home-workout
+          docker tag home-workout "$image:$GITHUB_SHA"
+          docker push "$image:$GITHUB_SHA"
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA" ]; then
+            docker tag home-workout "$image:latest"
+            docker push "$image:latest"
+          fi

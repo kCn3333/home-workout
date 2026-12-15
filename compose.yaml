@@ -1,0 +1,16 @@
+services:
+  home-workout:
+    image: ghcr.io/kcn3333/home-workout:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8085}:8080"
+    volumes:
+      - workout-data:/data
+    environment:
+      NTFY_URL: ${NTFY_URL:-}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+volumes:
+  workout-data:

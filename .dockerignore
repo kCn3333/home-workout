@@ -1,5 +1,4 @@
-target
-data
-.git
-.env
-*.db*
+**
+!target/
+target/*
+!target/home-workout.jar
