@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const browser=await chromium.launch({channel:'chrome'});
 try{
-  const page=await browser.newPage({viewport:{width:1440,height:940}});
+  const page=await browser.newPage({viewport:{width:1440,height:940},hasTouch:true});
   page.setDefaultTimeout(7000);
   page.on('pageerror',err=>console.error(err.message));
   page.on('response',r=>{if(r.status()>=400)console.error(r.status(),r.url())});
@@ -32,7 +32,7 @@ try{
   assert.equal(favicon.status(), 200);
   assert.match(favicon.headers()['content-type'], /image\/svg\+xml/);
   assert.ok(await get('error').isHidden(), 'Empty alert must be hidden on first load');
-  assert.equal(await page.locator('#library button').count(),30);
+  assert.equal(await page.locator('#library .exercise').count(),30);
   const rows = page.locator('#routine select');
   const savePlan = () => write(()=>page.locator('#editor button[type=submit]').click());
   const confirmClick = async (id, value) => {
@@ -51,13 +51,44 @@ try{
     await click('addExercise');
     await rows.last().selectOption(id);
   }
+  // Drag the second exercise down with the mouse, then move it back by touch.
+  const handles = page.locator('#routine .drag-handle');
+  await handles.nth(1).evaluate(node=>node.scrollIntoView({block:'center'}));
+  await handles.nth(1).dragTo(handles.nth(2));
+  assert.equal(await rows.nth(1).inputValue(),'row');
+  assert.equal(await rows.nth(2).inputValue(),'press');
+  const cdp = await page.context().newCDPSession(page);
+  const touch = async (type,index) => {
+    const box = await handles.nth(index).boundingBox();
+    const point = {x:box.x+box.width/2, y:box.y+box.height/2};
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[point]});
+  };
+  await touch('touchStart',2);
+  await touch('touchMove',1);
+  await touch('touchEnd',1);
+  assert.equal(await rows.nth(1).inputValue(),'press');
+  await handles.nth(1).dragTo(handles.nth(2));
   await confirmClick('addVariant','B');
-  await page.locator('#library button').first().click();
+  await page.locator('#library .exercise').first().click();
+  await get('preview').waitFor();
+  assert.equal(await get('previewName').innerText(),'Pompki klasyczne');
+  const frame = await get('previewFigure').innerHTML();
+  await page.waitForFunction(old=>document.querySelector('#previewFigure').innerHTML !== old,frame);
+  await page.keyboard.press('Escape');
+  assert.equal(await rows.first().inputValue(),'');
+  await page.locator('#library .add-to-routine').first().click();
+  assert.ok(await get('preview').isHidden());
+  assert.equal(await rows.first().inputValue(),'push');
   assert.equal(await rows.count(),1);
   await savePlan();
   await page.reload();
   await get('week').waitFor();
   assert.equal(await page.locator('#list .exercise').count(),7);
+  const second = page.locator('#list .exercise').nth(1);
+  assert.match(await second.innerText(), /Wiosłowanie/);
+  await second.click();
+  await get('preview').waitFor();
+  await page.getByRole('button',{name:'Zamknij podgląd'}).click();
   await get('variant').selectOption('1');
   assert.equal(await page.locator('#list .exercise').count(),1);
   await get('variant').selectOption('0');
@@ -66,6 +97,11 @@ try{
   await write(()=>page.locator('#form button').click());
   await click('dash');
   await write(()=>click('go'));
+  const cards = page.locator('#items .drag-handle');
+  await cards.first().evaluate(node=>node.scrollIntoView({block:'center'}));
+  await write(()=>cards.nth(1).dragTo(cards.nth(2)));
+  assert.match(await page.locator('#items .session-card').nth(1).innerText(),/Wyciskanie/);
+  assert.match(await get('title').innerText(),/Przysiad/);
   await get('amount').fill('10');
   await write(()=>click('action'));
   await page.reload();

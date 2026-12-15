@@ -1,3 +1,5 @@
+import {dragHandle,moveItem} from './reorder.js';
+import {preview} from './preview.js';
 import {label} from './icons.js';
 import {el,state,archive,save,option,button,uid} from './store.js';
 import {catalog} from './catalog.js';
@@ -64,7 +66,9 @@ function drawRoutine(){
     row.className='line';
     const number = document.createElement('span');
     number.textContent = i + 1;
-    row.append(number, exerciseSelector(items,i));
+    const handle = dragHandle(row, item.name || 'Ćwiczenie '+(i+1), moveTo);
+    handle.disabled = items.length < 2;
+    row.append(handle, number, exerciseSelector(items,i));
     const actions=document.createElement('div');
     actions.className='row';
     function field(name,key,max){
@@ -81,14 +85,14 @@ function drawRoutine(){
     }
     field('Serie','goal',20);
     if(item.weights) field('Próg ↑','threshold',200);
-    function swap(index){
+    function moveTo(index){
       if(items[index]){
-        [items[i],items[index]]=[items[index],items[i]];
+        moveItem(items,i,index);
         drawRoutine();
       }
     }
-    const up = button('↑',()=>swap(i-1));
-    const down = button('↓',()=>swap(i+1));
+    const up = button('↑',()=>moveTo(i-1));
+    const down = button('↓',()=>moveTo(i+1));
     up.disabled = i === 0;
     down.disabled = i === items.length - 1;
     up.setAttribute('aria-label', 'Przesuń w górę');
@@ -112,18 +116,25 @@ function drawLibrary(){
   for(const item of library()){
     const text=item.name+' '+item.muscle;
     if(!text.toLowerCase().includes(el('search').value.toLowerCase())) continue;
-    const b=button('',()=>{
+    const row = document.createElement('div');
+    row.className = 'library-row';
+    const b = button('', () => preview(item));
+    b.setAttribute('aria-haspopup','dialog');
+    const add = button('',()=>{
       const empty = items.findIndex(row=>!row.id);
       if (empty === -1) items.push(definition(item.id));
       else items[empty] = {...definition(item.id), goal:items[empty].goal};
       drawRoutine();
     });
+    add.className = 'add-to-routine';
+    add.setAttribute('aria-label','Dodaj: '+item.name);
+    label(add,'plus','');
     b.className='exercise';
-    b.innerHTML=illustration(item)+'<span><b></b><br><span class="muted"></span></span><i>+</i>';
+    b.innerHTML=illustration(item)+'<span><b></b><br><span class="muted"></span></span>';
     b.querySelector('b').textContent=item.name;
     b.querySelector('.muted').textContent=item.muscle;
-    b.title=item.tip;
-    target.append(b);
+    row.append(b,add);
+    target.append(row);
   }
 }
 
@@ -182,7 +193,8 @@ export function calendar(){
     const list=el('list');
     list.replaceChildren();
     for(const x of plan.variants[+el('variant').value].items){
-      const row=document.createElement('div');
+      const row=button('',()=>preview(x));
+      row.setAttribute('aria-haspopup','dialog');
       row.className='exercise';
       row.innerHTML=illustration(x)+'<span></span><b>'+x.goal+' ×</b>';
       row.querySelector('span').textContent=x.name;

@@ -265,6 +265,18 @@
 </div>
 </section>
 </main>
+<dialog id="preview" aria-labelledby="previewName">
+  <article>
+    <div class="row">
+      <small id="previewMuscle" class="green"></small>
+      <form method="dialog"><button autofocus aria-label="Zamknij podgląd">×</button></form>
+    </div>
+    <h2 id="previewName"></h2>
+    <div id="previewFigure"></div>
+    <p id="previewTip"></p>
+    <button id="previewToggle" type="button"></button>
+  </article>
+</dialog>
 <footer>kCn &amp; Codex</footer>
 <p id="error" role="alert" hidden></p>
 <script type="module" src="/app.js">

@@ -196,14 +196,14 @@ hr{border:0;border-top:1px solid var(--l)}
 #planPick, #variants { min-width: 0; flex: 1 1 145px; }
 #routine .line {
   display: grid;
-  grid-template-columns: 2ch minmax(0, 1fr);
+  grid-template-columns: 40px 2ch minmax(0, 1fr);
   align-items: center;
   column-gap: 10px;
   padding: 13px 0;
 }
 #routine .line > span { color: var(--g); font-variant-numeric: tabular-nums; }
 #routine select { width: 100%; }
-#routine .row { grid-column: 2; }
+#routine .row { grid-column: 3; }
 #addExercise { width: 100%; margin-bottom: 16px; border-style: dashed; }
 #addExercise .icon { color: var(--g); }
 @media (max-width: 550px) {
@@ -262,4 +262,69 @@ button:has(.icon) {
 }
 @media (max-width: 390px) {
   nav button:has(.icon) { padding-inline: 5px; }
+}
+
+.library-row, .session-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.library-row { border-bottom: 1px solid var(--l); }
+.library-row .exercise { flex: 1; min-width: 0; border: 0; }
+.library-row .exercise:hover, #list .exercise:hover { background: #191c1b; }
+.add-to-routine { color: var(--g); width: 44px; height: 44px; padding: 0; }
+#preview {
+  width: min(94vw, 510px);
+  max-height: 92dvh;
+  padding: 0;
+  background: #101112;
+  color: inherit;
+  border: 0;
+  border-radius: 22px;
+}
+#preview::backdrop { background: #000c; }
+#preview article { padding: clamp(16px,4vw,28px); }
+#preview h2, #previewTip { overflow-wrap: anywhere; }
+#preview form button { font-size: 24px; padding: 6px 12px; }
+#previewFigure svg { display: block; width: 100%; height: min(44vh,370px); }
+#previewTip { color: #ccd1d0; line-height: 1.5; }
+body:has(#preview[open]) { overflow: hidden; }
+
+#items { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+#items .session-card > button:last-child { flex: 1; align-self: stretch; min-width: 0; }
+#items .session-card { gap: 0; }
+#items .drag-handle, #routine .drag-handle {
+  display: grid;
+  place-content: center;
+  width: 40px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  color: #a4a9ab;
+}
+.drag-handle span {
+  width: 16px;
+  height: 24px;
+  background: radial-gradient(circle, currentColor 1.7px, transparent 2px) 0 0 / 8px 8px;
+}
+.drag-handle:not(:disabled):hover { color: var(--g); }
+.drag-source { opacity: .5; }
+.drag-target { outline: 2px solid var(--g); outline-offset: -2px; border-radius: 12px; }
+.drag-label {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  max-width: 85vw;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #041309;
+  background: var(--g);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
