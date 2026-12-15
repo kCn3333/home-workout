@@ -67,3 +67,13 @@ test('move one date across DST without shifting the rotation',()=>{
   assert.ok(scheduled(plan,'2026-03-28'));
   assert.equal(nextDate(plan,'2026-03-28',new Set(['2026-03-28'])),'2026-03-31');
 });
+
+test('repeated exercises keep independent previous weights',()=>{
+  const curl=catalog.find(x=>x.id==='curl');
+  const history=[{items:[
+    {id:'curl',sets:[{kg:12}]},
+    {id:'curl',occurrence:1,sets:[{kg:8}]}
+  ]}];
+  const workout=t.startSession({id:1},{items:[curl,curl]},'2026-12-15',history,100);
+  assert.deepEqual(workout.items.map(x=>x.kg),[12,8]);
+});

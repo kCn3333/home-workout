@@ -54,7 +54,7 @@ function animate(){
 
 function render(){
   const s=state.session,x=selected(),n=x.sets.length;
-  const previous=training.lastResult(archive,x.id);
+  const previous=training.lastResult(archive,x.id,x.occurrence);
   const ready=s.phase==='ready',result=s.phase==='result',done=training.complete(x);
   const locked=!ready||!!s.pausedAt;
   el('sessionName').textContent=s.name+' / '+s.variant;

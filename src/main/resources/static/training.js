@@ -11,18 +11,21 @@ export function increase(item, previous) {
 }
 
 export function startSession(plan, variant, date, archive, now) {
+  const occurrences = new Map();
   const items = variant.items.map(definition=>{
-    const previous = lastResult(archive,definition.id);
+    const occurrence = occurrences.get(definition.id) ?? 0;
+    occurrences.set(definition.id, occurrence + 1);
+    const previous = lastResult(archive,definition.id,occurrence);
     const kg = previous?.sets.at(-1)?.kg ?? 0;
-    return {...definition, sets:[], kg};
+    return {...definition, occurrence, sets:[], kg};
   });
   return {planId:plan.id, name:plan.name, variant:variant.name, date, items,
           index:0, started:now, pausedMs:0, phase:'ready'};
 }
 
-export function lastResult(archive,id) {
+export function lastResult(archive,id,occurrence=0) {
   for (const workout of archive) {
-    const row=workout.items.find(x=>x.id===id && x.sets.length);
+    const row=workout.items.find(x=>x.id===id && (x.occurrence ?? 0)===occurrence && x.sets.length);
     if(row) return row;
   }
 }

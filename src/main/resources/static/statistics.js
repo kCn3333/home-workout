@@ -16,8 +16,9 @@ function plot(){
   const id=el('pick').value;
   const rows=[];
   for(const workout of archive){
-    const x=workout.items.find(item=>item.id===id&&item.sets.length);
-    if(!x)continue;
+    const matches=workout.items.filter(item=>item.id===id&&item.sets.length);
+    if(!matches.length)continue;
+    const x={...matches[0],sets:matches.flatMap(item=>item.sets)};
     const value=x.timed?work(x):x.weights?volume(x):reps(x);
     rows.push({at:workout.at,x,value});
   }
