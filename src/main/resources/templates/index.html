@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Workout · Trening</title>
+<link rel="stylesheet" href="/workout.css">
+<body>
+
+<header>
+<strong>
+<svg viewBox="0 0 40 36" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+<path d="M3 18h34M5 13v10M11 8v20M29 8v20M35 13v10"/>
+</svg>Home Workout</strong>
+<nav>
+<button id="dash">Pulpit</button>
+<button id="plansTab">Plany</button>
+<button id="train" class="on">Trening</button>
+<button id="statsTab">Statystyki</button>
+</nav>
+<span class="muted" id="sync">
+</span>
+</header>
+<main hidden>
+<section id="work">
+<div class="row intro">
+<div>
+<div class="tag">
+<span id="sessionName">
+</span> · <span id="round">
+</span>
+</div>
+<h1 id="title">
+</h1>
+</div>
+<button id="pause">Pauza</button>
+<button id="full">⛶ &nbsp; Pełny ekran</button>
+</div>
+<div class="grid">
+<article class="visual">
+<div class="row">
+<small>Podgląd ruchu</small>
+<button id="play">Ⅱ &nbsp; Zatrzymaj</button>
+</div>
+<div class="figure" id="figure">
+</div>
+<details>
+<summary id="muscle">
+</summary>
+<p id="tip">
+</p>
+</details>
+</article>
+<article class="panel">
+<div class="tag" id="label">
+</div>
+<div id="clock" class="clock">00:00</div>
+<div id="history">
+<div id="prevSet">
+</div>
+</div>
+<div class="row fields" id="field">
+<div>
+<span id="fieldlabel">
+</span>
+<span class="green" role="img" aria-label="Rozważ zwiększenie ciężaru" title="3 × 15 · możesz zwiększyć ciężar" id="note">↑</span>
+</div>
+<div>
+<button id="minus" aria-label="Zmniejsz">−</button>
+<input id="amount" type="number" value="10" required>
+<button id="plus" aria-label="Zwiększ">+</button>
+</div>
+</div>
+<div id="recap" class="metrics" hidden>
+</div>
+<button class="primary" id="action">
+</button>
+<div class="results" id="results">
+</div>
+</article>
+</div>
+<div class="row options">
+<button id="skip">Pomiń ćwiczenie</button>
+<button id="finish">Zakończ trening</button>
+</div>
+<article id="queue">
+<div class="row">
+<h2>Dzisiejsze ćwiczenia</h2>
+<span class="muted" id="status">
+</span>
+</div>
+<div id="items">
+</div>
+</article>
+<footer>Spacja · główny przycisk &nbsp; / &nbsp; Animacje poglądowe</footer>
+</section>
+<section id="home" hidden>
+<div class="intro">
+<small>Plan treningowy</small>
+<h1 id="planTitle">
+</h1>
+</div>
+<div class="grid">
+<article>
+<div class="row">
+<button id="prev">‹</button>
+<h2 id="month">
+</h2>
+<button id="next">›</button>
+</div>
+<div id="week">
+</div>
+<div class="muted">Obrys · zaplanowany &nbsp; ✓ · wykonany</div>
+</article>
+<article>
+<small id="dateText">
+</small>
+<select id="variant" aria-label="Wariant">
+</select>
+<div id="list">
+</div>
+<br>
+<button class="primary" id="go">
+</button>
+<div class="row options">
+<button id="move">Przenieś najbliższy</button>
+<button id="omit">Pomiń termin</button>
+</div>
+</article>
+</div>
+</section>
+<section id="stats" hidden>
+<div class="intro row">
+<h1>Statystyki</h1>
+<span class="muted" id="storage">
+</span>
+</div>
+<div class="grid report">
+<div>
+<article>
+<div class="row">
+<h2>Dzisiejszy trening</h2>
+<small id="progress">
+</small>
+</div>
+<div id="totals" class="metrics">
+</div>
+<details>
+<summary>Jak liczymy kcal?</summary>
+<p class="muted">Orientacyjnie dla treningu siłowego · 3,5 MET × masa w kg × czas w godzinach. Aktywne kcal pomijają 1 MET spoczynku. Liczymy czas zakończonych treningów wraz z przerwami, bez ręcznych pauz. Pozostałe obwody i wzrost służą do śledzenia zmian sylwetki.</p>
+</details>
+</article>
+<article>
+<div class="row">
+<h2>Progres</h2>
+<select id="pick" aria-label="Ćwiczenie">
+</select>
+</div>
+<div id="chart">
+</div>
+<div class="muted" id="chartNote">
+</div>
+</article>
+<article>
+<div class="row">
+<h2>Historia treningów</h2>
+</div>
+<div id="archive">
+</div>
+</article>
+</div>
+<div>
+<article>
+<h2>Pomiary ciała</h2>
+<form id="form">
+<div id="inputs">
+</div>
+<button class="primary" type="submit">Zapisz pomiar</button>
+<p class="muted" id="saved" role="status">
+</p>
+</form>
+</article>
+<article>
+<div class="row">
+<h2>Historia pomiarów</h2>
+<select id="metric" aria-label="Wybierz pomiar">
+</select>
+</div>
+<div id="measureLog">
+</div>
+</article>
+</div>
+</div>
+</section>
+<section id="plans" hidden>
+<div class="intro row">
+<h1>Plany treningowe</h1>
+<button id="create">+ Nowy plan</button>
+</div>
+<div class="grid report">
+<article>
+<form id="editor">
+<div class="row">
+<select id="planPick" aria-label="Plan">
+</select>
+<button type="button" id="duplicate">Duplikuj</button>
+</div>
+<div class="inputs">
+<label>Nazwa<input id="name" required maxlength="45">
+</label>
+<label>Pierwszy termin<input type="date" id="start" required>
+</label>
+<label>Co ile dni<input type="number" id="interval" min="1" max="90" required>
+</label>
+<label>Godzina<input id="time" type="time" required>
+</label>
+</div>
+<small>Lub wybrane dni tygodnia</small>
+<div class="row" id="days">
+</div>
+<div class="row">
+<label>
+<input id="notify" type="checkbox"> ntfy</label>
+<label>Minut wcześniej <input type="number" id="lead" required min="0" max="1440">
+</label>
+</div>
+<hr>
+<div class="row">
+<select id="variants" aria-label="Edytuj zestaw">
+</select>
+<button type="button" id="addVariant">+ Zestaw</button>
+<button type="button" id="deleteVariant">Usuń zestaw</button>
+</div>
+<div id="routine">
+</div>
+<button class="primary" type="submit">Zapisz i aktywuj plan</button>
+</form>
+</article>
+<article>
+<h2>Ćwiczenia</h2>
+<input id="search" placeholder="Szukaj ćwiczenia lub partii" type="search">
+<div id="library">
+</div>
+<details>
+<summary>+ Własne ćwiczenie</summary>
+<form id="customForm" class="inputs">
+<label>Nazwa<input id="customName" required maxlength="60">
+</label>
+<label>Mięśnie<input id="customMuscle" required maxlength="50">
+</label>
+<label>Pomiar<select id="type">
+<option value="2">Dwie hantle</option>
+<option value="1">Jedna hantla</option>
+<option value="0">Powtórzenia</option>
+<option value="time">Czas</option>
+</select>
+</label>
+<label>Opis<input id="customTip" maxlength="240">
+</label>
+<button>Dodaj do biblioteki</button>
+</form>
+</details>
+</article>
+</div>
+</section>
+</main>
+<p id="error" role="alert">
+</p>
+<script type="module" src="/app.js">
+</script>
+</body>
+</html>
