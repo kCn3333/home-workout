@@ -17,12 +17,21 @@ jobs:
       - run: docker build -t home-workout .
       - name: Check startup and run browser tests
         run: |
-          docker run -d --name workout -p 127.0.0.1:8085:8080 home-workout
+          docker tag home-workout ghcr.io/kcn3333/home-workout:local
+          export IMAGE_TAG=local
+          docker compose up -d --pull never
           curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8085/api/v1/journal
           npm install --ignore-scripts --no-save playwright-core@1.55.1
           node tests/browser.mjs
+          docker compose down
+          docker compose up -d --pull never
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:8085/api/v1/journal -o /tmp/journal.json
+          node -e "require('node:assert').deepEqual(require('/tmp/journal.json').entries.map(e=>e.kind),['workout','measurement'])"
+          docker stats --no-stream --format "{{.MemUsage}} {{.CPUPerc}}"
+          docker image inspect home-workout --format "{{.Size}}"
+          docker compose down
       - if: failure()
-        run: docker logs workout || true
+        run: docker compose logs || true
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker save home-workout | gzip > /tmp/image.tar.gz
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -54,4 +63,12 @@ jobs:
           if [ "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA" ]; then
             docker tag home-workout "$image:latest"
             docker push "$image:latest"
+          fi
+      - name: Check anonymous pull access
+        run: |
+          config=$(mktemp -d)
+          if docker --config "$config" manifest inspect "ghcr.io/kcn3333/home-workout:$GITHUB_SHA" >/dev/null; then
+            echo "Anonymous access available"
+          else
+            echo "::warning::Could not verify anonymous access to GHCR"
           fi
