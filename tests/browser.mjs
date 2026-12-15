@@ -17,6 +17,7 @@ try{
   };
   await page.goto('http://127.0.0.1:8085');
   await get('editor').waitFor();
+  assert.ok(await get('error').isHidden(), 'Empty alert must be hidden on first load');
   assert.equal(await page.locator('#library button').count(),30);
   await write(()=>page.locator('#editor button[type=submit]').click());
   await click('statsTab');
@@ -47,6 +48,16 @@ try{
   }
   await click('dash');
   assert.match(await page.locator('#variant option:checked').innerText(),/B/);
+
+  // Simulate a failed read without modifying the persisted workout.
+  await page.route('**/api/v1/journal', route => route.fulfill({status: 503}));
+  await page.reload();
+  await get('error').waitFor({state: 'visible'});
+  assert.match(await get('error').innerText(), /Nie udało się otworzyć dziennika/);
+  await page.unroute('**/api/v1/journal');
+  await page.reload();
+  await get('week').waitFor();
+  assert.ok(await get('error').isHidden(), 'Alert must disappear on a healthy reload');
 } finally {
   await browser.close();
 }

@@ -4,7 +4,9 @@ export let state,revision,busy=false;
 const url='/api/v1/journal';
 
 export function message(text) {
-  el('error').textContent=text;
+  const alert = el('error');
+  alert.textContent = text.trim();
+  alert.hidden = !alert.textContent;
 }
 
 export async function load() {

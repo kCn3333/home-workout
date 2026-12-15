@@ -179,7 +179,7 @@ hr{border:0;border-top:1px solid var(--l)}
 #routine button{padding:9px 14px}
 #routine .line{padding:13px 0}
 #routine .row{justify-content:flex-start;gap:8px;margin-top:8px}
-#error:not(:empty){position:fixed;bottom:15px;left:5%;right:5%;padding:20px;background:#482124;border-radius:14px;z-index:5}
+#error:not([hidden]){position:fixed;bottom:15px;left:5%;right:5%;padding:20px;background:#482124;border-radius:14px;z-index:5}
 nav .on{background:#1b201d}
 main{padding-bottom:32px}
 #variant{font-size:21px;font-weight:bold}
