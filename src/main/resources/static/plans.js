@@ -12,24 +12,59 @@ const definition=id=>({...library().find(x=>x.id===id),goal:3,threshold:15});
 
 function newPlan(){
   return {
-    id:uid(),name:'FBW',start:dateKey(),time:'18:00',lead:30,notify:false,
+    id:uid(),name:'',start:dateKey(),time:'18:00',lead:30,notify:false,
     days:[],interval:2,done:[],added:[],excluded:[],next:0,
-    variants:[
-      {name:'A',items:['squat','press','row','curl','plank'].map(definition)},
-      {name:'B',items:['dead','push','raise','hammer','fly'].map(definition)}
-    ]
+    variants:[{name:'1',items:[definition()]}]
   };
 }
 
+function addRow() {
+  const items = draft.variants[variantIndex].items;
+  items.push(definition());
+  drawRoutine();
+  el('routine').lastElementChild.querySelector('select').focus();
+}
+
+function exerciseSelector(items, index) {
+  const item = items[index];
+  const select = document.createElement('select');
+  select.required = true;
+  select.setAttribute('aria-label', 'Ćwiczenie ' + (index + 1));
+  select.append(option('', 'Wybierz ćwiczenie'));
+  for (const exercise of library()) select.append(option(exercise.id, exercise.name));
+  select.value = item.id || '';
+  select.onchange = () => {
+    items[index] = {...definition(select.value), goal:item.goal, threshold:item.threshold};
+    drawRoutine();
+    el('routine').children[index].querySelector('select').focus();
+  };
+  return select;
+}
+
 function drawRoutine(){
-  el('variants').replaceChildren(...draft.variants.map((v,i)=>option(i,'Zestaw '+v.name)));
+  const variants = draft.variants;
+  el('variants').replaceChildren(...variants.map((v,i)=>option(i,'Zestaw '+v.name)));
   el('variants').value=variantIndex;
-  const items=draft.variants[variantIndex].items;
+  const empty = !variants.length;
+  el('variants').hidden = empty;
+  el('deleteVariant').hidden = empty;
+  el('addExercise').hidden = empty;
+  el('editor').querySelector('[type=submit]').disabled = empty;
   el('routine').replaceChildren();
+  if (empty) {
+    el('routine').textContent = 'Dodaj zestaw, aby ułożyć trening.';
+    el('library').inert = true;
+    el('library').replaceChildren();
+    return;
+  }
+  el('library').inert = false;
+  const items = variants[variantIndex].items;
   items.forEach((item,i)=>{
     const row=document.createElement('div');
     row.className='line';
-    row.textContent=item.name;
+    const number = document.createElement('span');
+    number.textContent = i + 1;
+    row.append(number, exerciseSelector(items,i));
     const actions=document.createElement('div');
     actions.className='row';
     function field(name,key,max){
@@ -52,8 +87,17 @@ function drawRoutine(){
         drawRoutine();
       }
     }
-    actions.append(button('↑',()=>swap(i-1)),button('↓',()=>swap(i+1)),
-      button('Usuń',()=>{items.splice(i,1);drawRoutine()}));
+    const up = button('↑',()=>swap(i-1));
+    const down = button('↓',()=>swap(i+1));
+    up.disabled = i === 0;
+    down.disabled = i === items.length - 1;
+    up.setAttribute('aria-label', 'Przesuń w górę');
+    down.setAttribute('aria-label', 'Przesuń w dół');
+    const remove = button('Usuń',()=>{
+      items.splice(i,1);
+      drawRoutine();
+    });
+    actions.append(up,down,remove);
     row.append(actions);
     el('routine').append(row);
   });
@@ -63,15 +107,19 @@ function drawRoutine(){
 function drawLibrary(){
   const target=el('library');
   target.replaceChildren();
+  if (!draft.variants.length) return;
   const items=draft.variants[variantIndex].items;
   for(const item of library()){
     const text=item.name+' '+item.muscle;
     if(!text.toLowerCase().includes(el('search').value.toLowerCase())) continue;
-    const added=items.some(x=>x.id===item.id);
-    const b=button('',()=>{items.push(definition(item.id));drawRoutine()});
+    const b=button('',()=>{
+      const empty = items.findIndex(row=>!row.id);
+      if (empty === -1) items.push(definition(item.id));
+      else items[empty] = {...definition(item.id), goal:items[empty].goal};
+      drawRoutine();
+    });
     b.className='exercise';
-    b.disabled=added;
-    b.innerHTML=illustration(item)+'<span><b></b><br><span class="muted"></span></span><i>'+(added?'✓':'+')+'</i>';
+    b.innerHTML=illustration(item)+'<span><b></b><br><span class="muted"></span></span><i>+</i>';
     b.querySelector('b').textContent=item.name;
     b.querySelector('.muted').textContent=item.muscle;
     b.title=item.tip;
@@ -83,7 +131,10 @@ export function edit(plan=active()){
   draft=plan?structuredClone(plan):newPlan();
   variantIndex=0;
   const choices=state.plans.map(p=>option(p.id,p.name));
-  if(!state.plans.some(p=>p.id===draft.id)) choices.push(option(draft.id,'Nowy plan'));
+  const saved = state.plans.some(p=>p.id===draft.id);
+  if (!saved) choices.push(option(draft.id,'Nowy plan'));
+  el('deletePlan').hidden = !saved;
+  el('duplicate').hidden = !saved;
   el('planPick').replaceChildren(...choices);
   el('planPick').value=draft.id;
   for(const key of ['name','start','time','interval','lead']) el(key).value=draft[key];
@@ -154,29 +205,64 @@ export function calendar(){
 
 export function setupPlans(show){
   el('search').oninput=drawLibrary;
-  el('create').onclick=()=>edit(null);
+  el('create').onclick=()=>{
+    edit(null);
+    el('name').focus();
+  };
+  el('deletePlan').onclick=async()=>{
+    const plan = state.plans.find(p=>p.id===draft.id);
+    if (!plan) return;
+    if (state.session?.planId===plan.id) return alert('Najpierw zakończ rozpoczęty trening.');
+    if (!confirm('Usunąć plan „'+plan.name+'”? Historia treningów zostanie zachowana.')) return;
+    state.plans = state.plans.filter(p=>p.id!==plan.id);
+    if (state.active===plan.id) state.active=null;
+    await save();
+    edit(active() || state.plans[0] || null);
+  };
+  el('addExercise').onclick=addRow;
   el('duplicate').onclick=()=>edit({...structuredClone(draft),id:uid(),name:el('name').value+' (kopia)',next:0,done:[],added:[],excluded:[]});
   el('planPick').onchange=e=>edit(state.plans.find(p=>p.id===e.target.value));
   el('variants').onchange=e=>{variantIndex=+e.target.value;drawRoutine()};
   el('addVariant').onclick=()=>{
-    const name=prompt('Nazwa zestawu',String.fromCharCode(65+draft.variants.length))?.trim();
-    if(!name||draft.variants.some(v=>v.name===name))return;
-    variantIndex=draft.variants.push({name,items:[]})-1;drawRoutine();
+    const variants = draft.variants;
+    let number = 1;
+    while (variants.some(v=>v.name===String(number))) number++;
+    const name=prompt('Nazwa zestawu', String(number))?.trim();
+    if (!name) return;
+    if (variants.some(v=>v.name===name)) return alert('Ta nazwa jest już zajęta.');
+    variantIndex=variants.push({name,items:[definition()]})-1;
+    drawRoutine();
   };
   el('deleteVariant').onclick=()=>{
-    if(draft.variants.length<2||!confirm('Usunąć ten zestaw z planu?'))return;
-    draft.variants.splice(variantIndex,1);variantIndex=0;drawRoutine();
+    const variants=draft.variants;
+    if (!confirm('Usunąć zestaw „'+variants[variantIndex].name+'” z edytowanego planu?')) return;
+    variants.splice(variantIndex,1);
+    // Keep the next scheduled variant when removing a preceding one.
+    if (variantIndex < draft.next) draft.next--;
+    if (draft.next >= variants.length) draft.next=0;
+    variantIndex=Math.max(0, Math.min(variantIndex,variants.length-1));
+    drawRoutine();
   };
   el('customForm').onsubmit=async e=>{
     e.preventDefault();
     state.custom.push({id:uid(),name:el('customName').value,muscle:el('customMuscle').value,
       tip:el('customTip').value,timed:el('type').value==='time',weights:+el('type').value||0});
-    await save();e.target.reset();el('search').value='';drawLibrary();el('library').scrollTop=el('library').scrollHeight;
+    await save();e.target.reset();el('search').value='';drawRoutine();el('library').scrollTop=el('library').scrollHeight;
   };
   el('editor').onsubmit=async e=>{
     e.preventDefault();
     if(state.session)return alert('Najpierw zakończ rozpoczęty trening.');
-    if(draft.variants.some(v=>!v.items.length))return alert('Dodaj ćwiczenia do każdego zestawu.');
+    if (!draft.variants.length) return;
+    const invalid = draft.variants.findIndex(v=>!v.items.length || v.items.some(item=>!item.id));
+    if (invalid !== -1) {
+      variantIndex=invalid;
+      drawRoutine();
+      if (!draft.variants[invalid].items.length) addRow();
+      el('editor').reportValidity();
+      return;
+    }
+    el('name').value=el('name').value.trim();
+    if (!el('name').reportValidity()) return;
     for(const k of ['name','start','time'])draft[k]=el(k).value;
     for(const k of ['interval','lead'])draft[k]=+el(k).value;
     draft.notify=el('notify').checked;

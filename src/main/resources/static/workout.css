@@ -192,7 +192,24 @@ hr{border:0;border-top:1px solid var(--l)}
 .exercise i{font-style:normal;font-size:23px}
 #routine input{width:78px;padding:8px}
 #routine button{padding:9px 14px}
-#routine .line{padding:13px 0}
+#editor .row { flex-wrap: wrap; }
+#planPick, #variants { min-width: 0; flex: 1 1 145px; }
+#routine .line {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 13px 0;
+}
+#routine .line > span { color: var(--g); font-variant-numeric: tabular-nums; }
+#routine select { width: 100%; }
+#routine .row { grid-column: 2; }
+#addExercise { width: 100%; margin-bottom: 16px; border-style: dashed; }
+#addExercise .icon { color: var(--g); }
+@media (max-width: 550px) {
+  #routine .row { grid-column: 1 / -1; }
+  #editor .row > button { padding: 10px; font-size: 14px; }
+}
 #routine .row{justify-content:flex-start;gap:8px;margin-top:8px}
 #error:not([hidden]){position:fixed;bottom:15px;left:5%;right:5%;padding:20px;background:#482124;border-radius:14px;z-index:5}
 main{padding-bottom:32px}

@@ -204,9 +204,10 @@
 <select id="planPick" aria-label="Plan">
 </select>
 <button type="button" id="duplicate" data-icon="copy">Duplikuj</button>
+<button type="button" id="deletePlan" data-icon="trash">Usuń plan</button>
 </div>
 <div class="inputs">
-<label>Nazwa<input id="name" required maxlength="45">
+<label>Nazwa<input id="name" placeholder="Nazwa planu" required maxlength="45">
 </label>
 <label>Pierwszy termin<input type="date" id="start" required>
 </label>
@@ -228,11 +229,11 @@
 <div class="row">
 <select id="variants" aria-label="Edytuj zestaw">
 </select>
-<button type="button" id="addVariant" data-icon="plus">Zestaw</button>
+<button type="button" id="addVariant" data-icon="plus">Dodaj zestaw</button>
 <button type="button" id="deleteVariant" data-icon="trash">Usuń zestaw</button>
 </div>
-<div id="routine">
-</div>
+<div id="routine"></div>
+<button type="button" id="addExercise" data-icon="plus">Dodaj ćwiczenie</button>
 <button class="primary" type="submit" data-icon="save">Zapisz i aktywuj plan</button>
 </form>
 </article>

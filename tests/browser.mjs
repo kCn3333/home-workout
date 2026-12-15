@@ -33,7 +33,34 @@ try{
   assert.match(favicon.headers()['content-type'], /image\/svg\+xml/);
   assert.ok(await get('error').isHidden(), 'Empty alert must be hidden on first load');
   assert.equal(await page.locator('#library button').count(),30);
-  await write(()=>page.locator('#editor button[type=submit]').click());
+  const rows = page.locator('#routine select');
+  const savePlan = () => write(()=>page.locator('#editor button[type=submit]').click());
+  const confirmClick = async (id, value) => {
+    page.once('dialog', dialog=>dialog.accept(value));
+    await click(id);
+  };
+  await click('create');
+  assert.equal(await rows.count(),1);
+  assert.equal(await rows.first().inputValue(),'');
+  await get('name').fill('FBW');
+  await confirmClick('deleteVariant');
+  assert.equal(await rows.count(),0);
+  await confirmClick('addVariant','A');
+  await rows.first().selectOption('squat');
+  for(const id of ['press','row','curl','push','hammer','plank']){
+    await click('addExercise');
+    await rows.last().selectOption(id);
+  }
+  await confirmClick('addVariant','B');
+  await page.locator('#library button').first().click();
+  assert.equal(await rows.count(),1);
+  await savePlan();
+  await page.reload();
+  await get('week').waitFor();
+  assert.equal(await page.locator('#list .exercise').count(),7);
+  await get('variant').selectOption('1');
+  assert.equal(await page.locator('#list .exercise').count(),1);
+  await get('variant').selectOption('0');
   await click('statsTab');
   await get('m0').fill('80');
   await write(()=>page.locator('#form button').click());
@@ -64,6 +91,25 @@ try{
   await click('dash');
   assert.match(await page.locator('#variant option:checked').innerText(),/B/);
 
+  await click('plansTab');
+  await click('create');
+  assert.equal(await rows.count(),1);
+  assert.equal(await rows.first().inputValue(),'');
+  await get('planPick').selectOption({label:'FBW'});
+  await confirmClick('deleteVariant');
+  await savePlan();
+  assert.equal(await page.locator('#variant option').count(),1);
+  assert.equal(await page.locator('#list .exercise').count(),1);
+  await click('plansTab');
+  await write(()=>confirmClick('deletePlan'));
+  await page.reload();
+  await get('editor').waitFor();
+  assert.equal(await get('deletePlan').isHidden(),true);
+  assert.equal(await rows.count(),1);
+  assert.equal(await rows.first().inputValue(),'');
+  await click('statsTab');
+  assert.match(await get('archive').innerText(),/240 kg/);
+
   // Simulate a failed read without modifying the persisted workout.
   await page.route('**/api/v1/journal', route => route.fulfill({status: 503}));
   await page.reload();
@@ -71,7 +117,7 @@ try{
   assert.match(await get('error').innerText(), /Nie udało się otworzyć dziennika/);
   await page.unroute('**/api/v1/journal');
   await page.reload();
-  await get('week').waitFor();
+  await get('editor').waitFor();
   assert.ok(await get('error').isHidden(), 'Alert must disappear on a healthy reload');
 } finally {
   await browser.close();
