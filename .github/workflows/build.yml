@@ -13,7 +13,7 @@ jobs:
           java-version: '27'
           cache: maven
       - run: node --test tests/*.test.mjs
-      - run: mvn -B verify
+      - run: ./mvnw -B verify
       - run: docker build -t home-workout .
       - name: Check startup and run browser tests
         run: |
