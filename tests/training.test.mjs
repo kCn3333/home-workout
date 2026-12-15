@@ -58,3 +58,12 @@ test('each movement has a static pose and finite animation coordinates',()=>{
     if(!item.timed) assert.notEqual(illustration(item,0),illustration(item,1),item.id);
   }
 });
+
+import {scheduled,nextDate,move} from '../src/main/resources/static/schedule.js';
+test('move one date across DST without shifting the rotation',()=>{
+  const plan={days:[],start:'2026-03-27',interval:2,added:[],excluded:[]};
+  move(plan,'2026-03-29','2026-03-28');
+  assert.ok(!scheduled(plan,'2026-03-29'));
+  assert.ok(scheduled(plan,'2026-03-28'));
+  assert.equal(nextDate(plan,'2026-03-28',new Set(['2026-03-28'])),'2026-03-31');
+});
