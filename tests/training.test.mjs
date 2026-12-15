@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {catalog} from '../src/main/resources/static/catalog.js';
+import * as t from '../src/main/resources/static/training.js';
+
+function session(id) {
+  const item={...catalog.find(x=>x.id===id),goal:3,threshold:15};
+  return t.startSession({id:1},{items:[item]},'2026-12-15',[],100);
+}
+
+test('30 different movements',()=>{
+  assert.equal(new Set(catalog.map(x=>x.id)).size,30);
+});
+test('rest starts before input and excludes manual pause',()=>{
+  const s=session('row');
+  t.begin(s,10,1000);
+  t.stop(s,31000);
+  t.record(s,12);
+  t.pause(s,41000);
+  t.pause(s,51000);
+  t.begin(s,12,101000);
+  t.stop(s,131000);
+  t.record(s,8);
+  assert.equal(t.volume(s.items[0]),432);
+  assert.equal(t.rest(s.items[0]),60000);
+  assert.equal(t.work(s.items[0]),60000);
+  assert.throws(()=>t.record(s,8));
+});
+test('plank ends without repetitions',()=>{
+  const s=session('plank');
+  t.begin(s,0,500); t.stop(s,60500);
+  assert.equal(t.work(s.items[0]),60000);
+  assert.equal(s.phase,'ready');
+});
+test('push-ups do not add weight volume',()=>{
+  const s=session('push');
+  t.begin(s,0,500);t.stop(s,2000);t.record(s,8);
+  assert.equal(t.volume(s.items[0]),0);
+  assert.equal(t.reps(s.items[0]),8);
+});
+test('increase only at same load after complete 3x15',()=>{
+  const item=session('curl').items[0];
+  item.kg=10;
+  const previous={sets:Array(3).fill({count:15,kg:10})};
+  assert.ok(t.increase(item,previous));
+  item.kg=11;
+  assert.ok(!t.increase(item,previous));
+});
+test('calories require body mass',()=>{
+  assert.equal(t.energy(2700000,80),210);
+  assert.equal(t.energy(2700000,null),null);
+});
