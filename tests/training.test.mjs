@@ -77,3 +77,15 @@ test('repeated exercises keep independent previous weights',()=>{
   const workout=t.startSession({id:1},{items:[curl,curl]},'2026-12-15',history,100);
   assert.deepEqual(workout.items.map(x=>x.kg),[12,8]);
 });
+
+import {reorderSession} from '../src/main/resources/static/reorder.js';
+test('reordering a session keeps the active exercise, results and rest timer together',()=>{
+  const completed = {id:'row',sets:[{kg:10,count:12}]};
+  const current = {id:'curl',sets:[]};
+  const session = {items:[completed,current,{id:'press'}],index:1,last:0,end:5000};
+  reorderSession(session,0,2);
+  assert.equal(session.items[session.index],current);
+  assert.equal(session.items[session.last],completed);
+  assert.equal(session.end,5000);
+  assert.equal(session.items[2].sets[0].count,12);
+});

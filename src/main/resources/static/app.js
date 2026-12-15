@@ -1,3 +1,4 @@
+import {dragHandle,reorderSession} from './reorder.js';
 import {label,setupIcons} from './icons.js';
 import {el,load,save,state,busy,archive,measurements,message,button} from './store.js';
 import {active,edit,calendar,setupPlans} from './plans.js';
@@ -124,7 +125,17 @@ function render(){
     b.querySelector('svg').classList.add('thumb');
     b.querySelector('small').textContent=(y.skipped?'Pominięto':training.complete(y)?'✓ ':i===s.index?'Wybrane · ':'')+y.sets.length+'/'+y.goal;
     b.querySelector('b').textContent=y.name;
-    el('items').append(b);
+    const card = document.createElement('div');
+    card.className = 'session-card';
+    const handle = dragHandle(card, y.name, async to => {
+      if (busy || s.phase !== 'ready' || s.pausedAt) return;
+      reorderSession(s, i, to);
+      await save();
+      render();
+    });
+    handle.disabled = locked || s.items.length < 2;
+    card.append(handle,b);
+    el('items').append(card);
   });
   tick();animate();
   if(result)input.focus();
