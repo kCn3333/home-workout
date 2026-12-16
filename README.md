@@ -29,14 +29,4 @@ Wymagany jest Docker z Compose. Obraz aplikacji jest pobierany z GHCR.
 
 3. Otwórz [http://127.0.0.1:8085](http://127.0.0.1:8085) na hoście Dockera i zapisz pierwszy plan w zakładce **Plany**.
 
-### Najważniejsze ustawienia
-
-| Ustawienie | Znaczenie |
-| --- | --- |
-| `BIND_ADDRESS`, `PORT` | Domyślnie `127.0.0.1:8085`. Aby korzystać z telefonu, ustaw adres LAN hosta Dockera. |
-| `NTFY_URL`, `NTFY_TOKEN` | Pełny adres tematu i opcjonalny token. Pusty adres wyłącza powiadomienia. |
-| `workout-data:/data` | Wolumen z bazą SQLite. Zachowaj go przy aktualizacji. |
-
-**Aplikacja nie wymaga logowania. Ogranicz dostęp do zaufanych urządzeń w sieci lokalnej.**
-
 [Docker Compose](compose.yaml) · [Konfiguracja](.env.example) · [Licencja MIT](LICENSE)
