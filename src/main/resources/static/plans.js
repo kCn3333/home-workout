@@ -4,7 +4,7 @@ import {label} from './icons.js';
 import {el,state,archive,save,option,button,uid} from './store.js';
 import {catalog} from './catalog.js';
 import {dateKey,plusDays,scheduled,nextDate,move} from './schedule.js';
-import {illustration} from './figure.js';
+import {thumbnail} from './figure.js';
 import {startSession} from './training.js';
 
 export const active=()=>state.plans.find(p=>p.id===state.active);
@@ -130,7 +130,8 @@ function drawLibrary(){
     add.setAttribute('aria-label','Dodaj: '+item.name);
     label(add,'plus','');
     b.className='exercise';
-    b.innerHTML=illustration(item)+'<span><b></b><br><span class="muted"></span></span>';
+    b.innerHTML='<span><b></b><br><span class="muted"></span></span>';
+    b.prepend(thumbnail(item));
     b.querySelector('b').textContent=item.name;
     b.querySelector('.muted').textContent=item.muscle;
     row.append(b,add);
@@ -196,7 +197,8 @@ export function calendar(){
       const row=button('',()=>preview(x));
       row.setAttribute('aria-haspopup','dialog');
       row.className='exercise';
-      row.innerHTML=illustration(x)+'<span></span><b>'+x.goal+' ×</b>';
+      row.innerHTML='<span></span><b>'+x.goal+' ×</b>';
+      row.prepend(thumbnail(x));
       row.querySelector('span').textContent=x.name;
       list.append(row);
     }

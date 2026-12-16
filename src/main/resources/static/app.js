@@ -2,14 +2,14 @@ import {dragHandle,reorderSession} from './reorder.js';
 import {label,setupIcons} from './icons.js';
 import {el,load,save,state,busy,archive,measurements,message,button} from './store.js';
 import {active,edit,calendar,setupPlans} from './plans.js';
-import {illustration} from './figure.js';
+import {createPlayer,thumbnail} from './figure.js';
 import * as training from './training.js';
 import {fmt,tiles,report,setupStats} from './statistics.js';
 
 const screens={home:'dash',work:'train',plans:'plansTab',stats:'statsTab'};
 const selected=()=>state.session.items[state.session.index];
 let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let animation=0;
+let player, displayedItem;
 
 function show(page){
   if(page==='work'&&!state.session)page='home';
@@ -18,7 +18,8 @@ function show(page){
     el(section).hidden=section!==page;
     el(tab).classList.toggle('on',section===page);
   }
-  clearInterval(animation);
+  player?.destroy();
+  player=displayedItem=null;
   if(page==='plans')edit();
   if(page==='home')calendar();
   if(page==='stats')report();
@@ -35,22 +36,20 @@ function tick(){
   el('clock').textContent=fmt(start?(session.pausedAt||Date.now())-start:0);
 }
 function animate(){
-  clearInterval(animation);
-  const x=selected(),s=state.session;
-  const locked=s.pausedAt||x.timed||training.complete(x)||s.phase==='result'||
-    (s.phase==='ready'&&s.last===s.index);
-  el('play').disabled=!!locked;
-  if (locked) el('play').textContent = 'Pozycja';
-  else if (stopped) label(el('play'), 'play', 'Odtwórz');
-  else label(el('play'), 'pause', 'Zatrzymaj');
-  if(locked||stopped){
-    el('figure').innerHTML=illustration(x);
-    return;
+  const item=selected(), session=state.session;
+  if(item!==displayedItem){
+    player?.destroy();
+    player=createPlayer(el('figure'),item);
+    displayedItem=item;
   }
-  const frame=()=>{
-    if(!document.hidden)el('figure').innerHTML=illustration(x,(1-Math.cos(performance.now()/620))/2);
-  };
-  frame();animation=setInterval(frame,50);
+  const locked=!player.available || session.pausedAt || item.timed || training.complete(item) ||
+    session.phase==='result' || (session.phase==='ready' && session.last===session.index);
+  el('play').disabled=!!locked;
+  if(locked)el('play').textContent=!player.available?'Brak animacji':item.timed?'Pozycja':'Wstrzymano';
+  else if(stopped)label(el('play'),'play','Odtwórz');
+  else label(el('play'),'pause','Pauza');
+  if(locked || stopped)player.pause();
+  else player.play();
 }
 
 function render(){
@@ -121,8 +120,10 @@ function render(){
     const b=button('',()=>select(i));
     b.className=i===s.index?'current':'';
     b.disabled=locked;
-    b.innerHTML=illustration(y)+'<div><small></small><b></b></div>';
-    b.querySelector('svg').classList.add('thumb');
+    b.innerHTML='<div><small></small><b></b></div>';
+    const image=thumbnail(y);
+    image.className='thumb';
+    b.prepend(image);
     b.querySelector('small').textContent=(y.skipped?'Pominięto':training.complete(y)?'✓ ':i===s.index?'Wybrane · ':'')+y.sets.length+'/'+y.goal;
     b.querySelector('b').textContent=y.name;
     const card = document.createElement('div');

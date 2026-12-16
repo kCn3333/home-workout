@@ -26,7 +26,7 @@ small,.tag{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#a6a
 .intro{margin:clamp(20px,4vh,46px) 0}
 .grid{display:grid;grid-template-columns:45fr 55fr;gap:18px}
 article{background:#101112;border:1px solid var(--l);border-radius:24px;padding:clamp(18px,2.4vw,36px);min-width:0}
-.visual{position:relative;overflow:hidden;background:radial-gradient(ellipse at 42% 52%,#282d30,transparent 65%),#0d0f10;display:flex;flex-direction:column;justify-content:space-between}
+.visual{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#252b30,transparent 74%),#0d0f10;display:flex;flex-direction:column;justify-content:space-between}
 .figure{width:100%;height:clamp(320px,47vh,580px);display:block}
 .visual button{padding:9px 13px;font-size:14px}
 .visual:before{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:45px 45px;pointer-events:none}
@@ -123,7 +123,7 @@ article{padding:20px}
 }
 
 #items button{display:flex;align-items:center;gap:8px;line-height:1.45}
-#items button>div{flex:1}
+#items button>div{flex:1;min-width:0}
 
 .thumb{width:clamp(72px,7vw,112px);flex-shrink:0;background:#222629;border-radius:10px}
 
@@ -175,7 +175,7 @@ nav{width:100%}
 #prevSet{font-size:13px}
 }
 
-.figure svg{width:100%;height:100%}
+.figure canvas{width:100%;height:100%;object-fit:contain}
 .options,#days,#search,hr,#routine{margin:18px 0}
 #week button{position:relative}
 #week .done:after{content:'✓';position:absolute;right:4px;top:2px}
@@ -187,7 +187,7 @@ nav{width:100%}
 hr{border:0;border-top:1px solid var(--l)}
 #library{max-height:65vh;overflow:auto;margin-bottom:16px}
 .exercise{display:flex;align-items:center;width:100%;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--l);padding:10px 0;border-radius:0}
-.exercise svg{width:68px;height:68px;background:#1a1d1e;border-radius:9px}
+.exercise img{width:68px;height:68px;background:#1a1d1e;border-radius:9px}
 .exercise span{flex:1}
 .exercise i{font-style:normal;font-size:23px}
 #routine input{width:78px;padding:8px}
@@ -219,13 +219,13 @@ main{padding-bottom:32px}
 #archive summary{color:#fff}
 @media(max-width:850px){#sync{display:none}.inputs{grid-template-columns:1fr}#library{max-height:50vh}}
 @media(max-width:620px){header{flex-wrap:wrap;height:auto;justify-content:center;padding:10px 0}nav{width:100%;gap:0}nav button{padding:9px}.row{flex-wrap:wrap}}
-#list .exercise svg,#library svg{flex-shrink:0}
+#list .exercise img,#library img{flex-shrink:0}
 #queue .thumb{width:clamp(72px,7vw,112px)}
 #queue button,#library button{overflow-wrap:anywhere}
 #week{gap:3px}
 #week button{min-width:0}
 #figure{overflow:hidden}
-#figure svg{display:block}
+#figure canvas{display:block}
 #planTitle,#title,.line{overflow-wrap:anywhere}
 
 #sync { margin-left: auto; }
@@ -287,7 +287,7 @@ button:has(.icon) {
 #preview article { padding: clamp(16px,4vw,28px); }
 #preview h2, #previewTip { overflow-wrap: anywhere; }
 #preview form button { font-size: 24px; padding: 6px 12px; }
-#previewFigure svg { display: block; width: 100%; height: min(44vh,370px); }
+#previewFigure canvas { object-fit:contain; display: block; width: 100%; height: min(44vh,370px); }
 #previewTip { color: #ccd1d0; line-height: 1.5; }
 body:has(#preview[open]) { overflow: hidden; }
 
@@ -327,4 +327,21 @@ body:has(#preview[open]) { overflow: hidden; }
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+#figure, #previewFigure {
+  position: relative;
+  isolation: isolate;
+}
+#figure::before, #previewFigure::before {
+  content: "";
+  position: absolute;
+  inset: 88% 16% 0;
+  background: radial-gradient(ellipse, #000a, transparent 70%);
+  z-index: -1;
+}
+#previewFigure {
+  margin-top: 16px;
+  background: radial-gradient(ellipse, #242b30, #0b0d0f);
+  border-radius: 16px;
 }

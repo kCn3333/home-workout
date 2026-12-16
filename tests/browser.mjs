@@ -72,8 +72,23 @@ try{
   await page.locator('#library .exercise').first().click();
   await get('preview').waitFor();
   assert.equal(await get('previewName').innerText(),'Pompki klasyczne');
-  const frame = await get('previewFigure').innerHTML();
-  await page.waitForFunction(old=>document.querySelector('#previewFigure').innerHTML !== old,frame);
+  async function assertMoving(selector) {
+    await page.waitForFunction(selector=>{
+      const c=document.querySelector(selector);
+      return c?.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean);
+    },selector);
+    const frame=await page.locator(selector).evaluate(c=>c.toDataURL());
+    await page.waitForFunction(({selector,frame})=>document.querySelector(selector).toDataURL()!==frame,
+      {selector,frame});
+  }
+  await assertMoving('#previewFigure canvas');
+  await click('previewToggle');
+  const previewCanvas=page.locator('#previewFigure canvas');
+  const paused=await previewCanvas.evaluate(c=>c.toDataURL());
+  await page.waitForTimeout(180);
+  assert.ok(await previewCanvas.evaluate(c=>c.toDataURL())===paused);
+  await click('previewToggle');
+  await assertMoving('#previewFigure canvas');
   await page.keyboard.press('Escape');
   assert.equal(await rows.first().inputValue(),'');
   await page.locator('#library .add-to-routine').first().click();
@@ -107,6 +122,7 @@ try{
   await page.reload();
   await get('action').waitFor();
   assert.match(await get('action').innerText(),/Zakończ serię/);
+  await assertMoving('#figure canvas');
   await write(()=>click('action'));
   await get('amount').fill('12');
   await write(()=>click('action'));
