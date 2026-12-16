@@ -51,11 +51,35 @@ test('calories require body mass',()=>{
   assert.equal(t.energy(2700000,null),null);
 });
 
-import {illustration} from '../src/main/resources/static/figure.js';
-test('each movement has a static pose and finite animation coordinates',()=>{
+import {renderer} from '../src/main/resources/static/motion/render.js';
+import {pose,views} from '../src/main/resources/static/motion/pose.js';
+import {sub,length} from '../src/main/resources/static/motion/geometry.js';
+
+test('joint constraints preserve limb lengths throughout every repetition',()=>{
+  for(const {id} of catalog) {
+    assert.ok(views[id],id);
+    for(let i=0;i<=20;i++) {
+      const body=pose(id,i/20);
+      const check=(a,b,cm)=>assert.ok(Math.abs(length(sub(a,b))-cm)<.05,id+' at '+i);
+      for(const {base,elbow,hand} of body.arms) {
+        check(base,elbow,31);
+        check(elbow,hand,33);
+      }
+      for(const {socket,knee,ankle} of body.legs) {
+        check(socket,knee,43);
+        check(knee,ankle,42);
+      }
+    }
+  }
+});
+
+test('each exercise renders and only static holds stay still',()=>{
+  const draw=renderer(120);
   for(const item of catalog) {
-    for(const p of [0,.5,1]) assert.doesNotMatch(illustration(item,p),/NaN|undefined/);
-    if(!item.timed) assert.notEqual(illustration(item,0),illustration(item,1),item.id);
+    const start=draw(item,0).slice();
+    const end=draw(item,1);
+    assert.ok(start.some(Boolean) && end.some(Boolean),item.id);
+    assert.equal(start.every((v,i)=>v===end[i]),!!item.timed,item.id);
   }
 });
 
