@@ -7,7 +7,7 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-UI-f59a45?style=flat-square&logo=javascript&logoColor=f59a45&labelColor=131b26)](src/main/resources/static/)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-74c7ec?style=flat-square&logo=docker&logoColor=74c7ec&labelColor=131b26)](compose.yaml)
 
-Home Workout to dziennik domowych treningów siłowych dla jednej osoby. Działa w przeglądarce na komputerze i telefonie.
+Home Workout to prosty dziennik domowych treningów siłowych. Działa w przeglądarce na komputerze i telefonie.
 
 ## Funkcje
 
