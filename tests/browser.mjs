@@ -33,6 +33,15 @@ try{
   assert.match(favicon.headers()['content-type'], /image\/svg\+xml/);
   assert.ok(await get('error').isHidden(), 'Empty alert must be hidden on first load');
   assert.equal(await page.locator('#library .exercise').count(),30);
+  const headings=page.locator('#library h3');
+  const groups=await headings.allTextContents();
+  assert.equal(groups[0],'Barki');
+  assert.deepEqual(await page.locator('#routine select').first().locator('optgroup')
+    .evaluateAll(nodes=>nodes.map(node=>node.label)),groups);
+  await get('search').fill('klatka piersiowa');
+  assert.deepEqual(await headings.allTextContents(),['Klatka piersiowa']);
+  assert.equal(await page.locator('#library .exercise').count(),6);
+  await get('search').fill('');
   const rows = page.locator('#routine select');
   const savePlan = () => write(()=>page.locator('#editor button[type=submit]').click());
   const confirmClick = async (id, value) => {
@@ -69,7 +78,8 @@ try{
   assert.equal(await rows.nth(1).inputValue(),'press');
   await handles.nth(1).dragTo(handles.nth(2));
   await confirmClick('addVariant','B');
-  await page.locator('#library .exercise').first().click();
+  const push=page.locator('#library [data-exercise="push"]');
+  await push.locator('.exercise').click();
   await get('preview').waitFor();
   assert.equal(await get('previewName').innerText(),'Pompki klasyczne');
   async function assertMoving(selector) {
@@ -91,7 +101,7 @@ try{
   await assertMoving('#previewFigure canvas');
   await page.keyboard.press('Escape');
   assert.equal(await rows.first().inputValue(),'');
-  await page.locator('#library .add-to-routine').first().click();
+  await push.locator('.add-to-routine').click();
   assert.ok(await get('preview').isHidden());
   assert.equal(await rows.first().inputValue(),'push');
   assert.equal(await rows.count(),1);
@@ -108,6 +118,7 @@ try{
   assert.equal(await page.locator('#list .exercise').count(),1);
   await get('variant').selectOption('0');
   await click('statsTab');
+  assert.deepEqual(await page.locator('#pick optgroup').evaluateAll(nodes=>nodes.map(node=>node.label)),groups);
   await get('m0').fill('80');
   await write(()=>page.locator('#form button').click());
   await click('dash');
@@ -160,6 +171,7 @@ try{
   assert.equal(await rows.count(),1);
   assert.equal(await rows.first().inputValue(),'');
   await click('statsTab');
+  assert.deepEqual(await page.locator('#pick optgroup').evaluateAll(nodes=>nodes.map(node=>node.label)),groups);
   assert.match(await get('archive').innerText(),/240 kg/);
 
   // Simulate a failed read without modifying the persisted workout.

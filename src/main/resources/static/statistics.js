@@ -1,5 +1,5 @@
 import {el,archive,measurements,option,save} from './store.js';
-import {library} from './plans.js';
+import {exerciseOptions} from './plans.js';
 import {total,rest,work,volume,reps,energy} from './training.js';
 import {dateKey} from './schedule.js';
 
@@ -82,8 +82,7 @@ export function report(){
     ['Powtórzenia¹',total(all,reps)],['Treningi',runs.length],
     ['Kcal ogółem',kcal(3.5)],['Kcal aktywne',kcal(2.5)]
   ])+'<span class="muted" style="grid-column:1/-1">¹ Jednostronne liczone na stronę. Dane po zakończeniu treningu.</span>';
-  const items=library();
-  el('pick').replaceChildren(...items.map(x=>option(x.id,x.name)));
+  el('pick').replaceChildren(exerciseOptions());
   const last=archive[0]?.items.find(x=>x.sets.length);
   if(last)el('pick').value=last.id;
   plot();history();measurementsLog();

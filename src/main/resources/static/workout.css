@@ -186,6 +186,19 @@ nav{width:100%}
 #days label{text-align:center}#days input{display:block;accent-color:var(--g);width:19px;height:19px}
 hr{border:0;border-top:1px solid var(--l)}
 #library{max-height:65vh;overflow:auto;margin-bottom:16px}
+#library h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 9px 10px;
+  background: #191c1b;
+  color: var(--g);
+  font-size: 13px;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+.library-row { scroll-margin-top: 36px; }
 .exercise{display:flex;align-items:center;width:100%;gap:12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--l);padding:10px 0;border-radius:0}
 .exercise img{width:68px;height:68px;background:#1a1d1e;border-radius:9px}
 .exercise span{flex:1}

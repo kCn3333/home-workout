@@ -2,13 +2,13 @@ import {dragHandle,moveItem} from './reorder.js';
 import {preview} from './preview.js';
 import {label} from './icons.js';
 import {el,state,archive,save,option,button,uid} from './store.js';
-import {catalog} from './catalog.js';
+import {catalog,muscleGroups} from './catalog.js';
 import {dateKey,plusDays,scheduled,nextDate,move} from './schedule.js';
 import {thumbnail} from './figure.js';
 import {startSession} from './training.js';
 
 export const active=()=>state.plans.find(p=>p.id===state.active);
-export const library=()=>[...catalog,...state.custom];
+const library=()=>[...catalog,...state.custom];
 let draft,variantIndex=0,selected=dateKey(),month=selected.slice(0,7)+'-01';
 const definition=id=>({...library().find(x=>x.id===id),goal:3,threshold:15});
 
@@ -27,13 +27,24 @@ function addRow() {
   el('routine').lastElementChild.querySelector('select').focus();
 }
 
-function exerciseSelector(items, index) {
+export function exerciseOptions() {
+  const options = document.createDocumentFragment();
+  for (const [name, exercises] of muscleGroups(library())) {
+    const group = document.createElement('optgroup');
+    group.label = name;
+    for (const exercise of exercises) group.append(option(exercise.id, exercise.name));
+    options.append(group);
+  }
+  return options;
+}
+
+function exerciseSelector(items, index, options) {
   const item = items[index];
   const select = document.createElement('select');
   select.required = true;
   select.setAttribute('aria-label', 'Ćwiczenie ' + (index + 1));
   select.append(option('', 'Wybierz ćwiczenie'));
-  for (const exercise of library()) select.append(option(exercise.id, exercise.name));
+  select.append(options.cloneNode(true));
   select.value = item.id || '';
   select.onchange = () => {
     items[index] = {...definition(select.value), goal:item.goal, threshold:item.threshold};
@@ -61,6 +72,7 @@ function drawRoutine(){
   }
   el('library').inert = false;
   const items = variants[variantIndex].items;
+  const options = exerciseOptions();
   items.forEach((item,i)=>{
     const row=document.createElement('div');
     row.className='line';
@@ -68,7 +80,7 @@ function drawRoutine(){
     number.textContent = i + 1;
     const handle = dragHandle(row, item.name || 'Ćwiczenie '+(i+1), moveTo);
     handle.disabled = items.length < 2;
-    row.append(handle, number, exerciseSelector(items,i));
+    row.append(handle, number, exerciseSelector(items,i,options));
     const actions=document.createElement('div');
     actions.className='row';
     function field(name,key,max){
@@ -113,30 +125,36 @@ function drawLibrary(){
   target.replaceChildren();
   if (!draft.variants.length) return;
   const items=draft.variants[variantIndex].items;
-  for(const item of library()){
-    const text=item.name+' '+item.muscle;
-    if(!text.toLowerCase().includes(el('search').value.toLowerCase())) continue;
-    const row = document.createElement('div');
-    row.className = 'library-row';
-    const b = button('', () => preview(item));
-    b.setAttribute('aria-haspopup','dialog');
-    const add = button('',()=>{
-      const empty = items.findIndex(row=>!row.id);
-      if (empty === -1) items.push(definition(item.id));
-      else items[empty] = {...definition(item.id), goal:items[empty].goal};
-      drawRoutine();
-    });
-    add.className = 'add-to-routine';
-    add.setAttribute('aria-label','Dodaj: '+item.name);
-    label(add,'plus','');
-    b.className='exercise';
-    b.innerHTML='<span><b></b><br><span class="muted"></span></span>';
-    b.prepend(thumbnail(item));
-    b.querySelector('b').textContent=item.name;
-    b.querySelector('.muted').textContent=item.muscle;
-    row.append(b,add);
-    target.append(row);
+  for (const [name, exercises] of muscleGroups(library(),el('search').value)) {
+    const heading = document.createElement('h3');
+    heading.textContent = name;
+    target.append(heading);
+    for (const item of exercises) target.append(libraryRow(item,items));
   }
+}
+
+function libraryRow(item,items) {
+  const row = document.createElement('div');
+  row.dataset.exercise = item.id;
+  row.className = 'library-row';
+  const b = button('', () => preview(item));
+  b.setAttribute('aria-haspopup','dialog');
+  const add = button('',()=>{
+    const empty = items.findIndex(row=>!row.id);
+    if (empty === -1) items.push(definition(item.id));
+    else items[empty] = {...definition(item.id), goal:items[empty].goal};
+    drawRoutine();
+  });
+  add.className = 'add-to-routine';
+  add.setAttribute('aria-label','Dodaj: '+item.name);
+  label(add,'plus','');
+  b.className='exercise';
+  b.innerHTML='<span><b></b><br><span class="muted"></span></span>';
+  b.prepend(thumbnail(item));
+  b.querySelector('b').textContent=item.name;
+  b.querySelector('.muted').textContent=item.muscle;
+  row.append(b,add);
+  return row;
 }
 
 export function edit(plan=active()){
@@ -218,7 +236,10 @@ export function calendar(){
 }
 
 export function setupPlans(show){
-  el('search').oninput=drawLibrary;
+  el('search').oninput=()=>{
+    drawLibrary();
+    el('library').scrollTop=0;
+  };
   el('create').onclick=()=>{
     edit(null);
     el('name').focus();
@@ -259,9 +280,11 @@ export function setupPlans(show){
   };
   el('customForm').onsubmit=async e=>{
     e.preventDefault();
-    state.custom.push({id:uid(),name:el('customName').value,muscle:el('customMuscle').value,
+    const id=uid();
+    state.custom.push({id,name:el('customName').value,muscle:el('customMuscle').value,
       tip:el('customTip').value,timed:el('type').value==='time',weights:+el('type').value||0});
-    await save();e.target.reset();el('search').value='';drawRoutine();el('library').scrollTop=el('library').scrollHeight;
+    await save();e.target.reset();el('search').value='';drawRoutine();
+    el('library').querySelector('[data-exercise="'+id+'"]')?.scrollIntoView({block:'center'});
   };
   el('editor').onsubmit=async e=>{
     e.preventDefault();
