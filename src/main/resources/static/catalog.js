@@ -38,3 +38,27 @@ export const catalog = definitions.map(([id,name,muscle,weights,tip]) => ({
   timed:id==='plank',
   sides:['single','lunge','split'].includes(id)
 }));
+
+const polish = new Intl.Collator('pl', {sensitivity:'base', numeric:true});
+const aliases = new Map([
+  ['przód barków','barki'], ['tył barków','barki'],
+  ['klatka','klatka piersiowa'], ['górna część pleców','plecy'],
+  ['tył uda','uda']
+]);
+
+// The first muscle is the primary one. Keep secondary muscles searchable.
+export function muscleGroups(exercises, search='') {
+  const groups = new Map();
+  const query = search.trim().toLowerCase();
+  for (const item of exercises) {
+    const primary = item.muscle.split(/[·,;/+]/,1)[0].trim().toLowerCase();
+    const key = aliases.get(primary) || primary || 'inne';
+    const name = key[0].toUpperCase()+key.slice(1);
+    const text = item.name+' '+item.muscle+' '+name;
+    if (!text.toLowerCase().includes(query)) continue;
+    if (!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push(item);
+  }
+  for (const items of groups.values()) items.sort((a,b)=>polish.compare(a.name,b.name));
+  return [...groups].sort(([a],[b])=>polish.compare(a,b));
+}

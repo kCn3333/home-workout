@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog} from '../src/main/resources/static/catalog.js';
+import {catalog,muscleGroups} from '../src/main/resources/static/catalog.js';
 import * as t from '../src/main/resources/static/training.js';
 
 function session(id) {
@@ -112,4 +112,16 @@ test('reordering a session keeps the active exercise, results and rest timer tog
   assert.equal(session.items[session.last],completed);
   assert.equal(session.end,5000);
   assert.equal(session.items[2].sets[0].count,12);
+});
+
+test('group by primary muscle without changing the order of the input',()=>{
+  const items=[...catalog,{name:'Arnoldki',muscle:'barki, triceps'}];
+  const before=items.slice();
+  const groups=new Map(muscleGroups(items));
+  assert.deepEqual([...groups.keys()],['Barki','Biceps','Brzuch','Klatka piersiowa','Łydki','Plecy','Pośladki','Triceps','Uda']);
+  assert.equal(groups.get('Barki')[0].name,'Arnoldki');
+  assert.equal(groups.get('Barki').length,6);
+  assert.equal(new Set([...groups.values()].flat()).size,items.length);
+  assert.deepEqual(items,before);
+  assert.deepEqual(muscleGroups(items,' biceps ').map(([group])=>group),['Biceps','Plecy']);
 });
